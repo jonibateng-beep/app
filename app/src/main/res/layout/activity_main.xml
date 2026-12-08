@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="10dp"
+    android:background="#0D1015">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingBottom="4dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="DroidForge Studio v2"
+            android:textColor="#00E5FF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnPickIcon"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:backgroundTint="#37474F"
+            android:text="Icon"
+            android:textColor="#FFFFFF"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/btnUploadZip"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginStart="4dp"
+            android:backgroundTint="#FF9100"
+            android:text="Import ZIP / File"
+            android:textColor="#000000"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvProjectStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#161E29"
+        android:padding="6dp"
+        android:text="Mode: Single File Editor (atau Import ZIP / HTML / KT / JAVA)"
+        android:textColor="#80D8FF"
+        android:textSize="11sp" />
+
+    <LinearLayout
+        android:id="@+id/layoutFileSwitcher"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:visibility="gone"
+        android:layout_marginTop="4dp"
+        android:background="#1A222D"
+        android:paddingHorizontal="6dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="File ZIP:"
+            android:textColor="#FFD54F"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/spinnerProjectFiles"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:backgroundTint="#FFD54F" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="4dp">
+
+        <EditText
+            android:id="@+id/etAppName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="Nama Aplikasi"
+            android:text="MyCustomApp"
+            android:textSize="13sp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#888888" />
+
+        <EditText
+            android:id="@+id/etPackageName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.3"
+            android:hint="com.example.app"
+            android:text="com.hakim.myapp"
+            android:textSize="13sp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#888888" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="2dp">
+
+        <Spinner
+            android:id="@+id/spinnerMode"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1.3"
+            android:backgroundTint="#00E5FF" />
+
+        <Button
+            android:id="@+id/btnLoadTemplate"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:text="Reset"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/btnPermissions"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:layout_marginStart="4dp"
+            android:text="Izin (23)"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="2dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Layar:"
+            android:textColor="#B0BEC5"
+            android:textSize="11sp" />
+
+        <Spinner
+            android:id="@+id/spinnerOrientation"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_weight="1"
+            android:backgroundTint="#80CBC4" />
+
+        <CheckBox
+            android:id="@+id/cbFullscreen"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:checked="true"
+            android:text="Fullscreen"
+            android:textColor="#E0E0E0"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <EditText
+        android:id="@+id/etCodeEditor"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1.45"
+        android:layout_marginTop="4dp"
+        android:background="#161920"
+        android:fontFamily="monospace"
+        android:gravity="top|start"
+        android:padding="10dp"
+        android:textColor="#E8EAED"
+        android:textSize="12sp"
+        android:scrollbars="vertical"
+        android:inputType="textMultiLine|textNoSuggestions" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="6dp">
+
+        <Button
+            android:id="@+id/btnBuild"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.3"
+            android:backgroundTint="#00C853"
+            android:text="BUILD APK"
+            android:textColor="#000000"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnInstall"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:enabled="false"
+            android:backgroundTint="#2979FF"
+            android:text="INSTAL"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnShare"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.9"
+            android:layout_marginStart="6dp"
+            android:enabled="false"
+            android:backgroundTint="#651FFF"
+            android:text="SHARE"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/scrollLog"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.75"
+        android:layout_marginTop="6dp"
+        android:background="#07080B"
+        android:padding="8dp">
+
+        <TextView
+            android:id="@+id/tvBuildLog"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:text="Siap melakukan kompilasi...&#10;"
+            android:textColor="#69F0AE"
+            android:textSize="11sp" />
+    </ScrollView>
+</LinearLayout>

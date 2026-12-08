@@ -1,0 +1,10 @@
+.gradle/
+.idea/
+.portable_env/
+.ci_temp/
+local.properties
+build/
+app/build/
+app/src/main/assets/tools/
+app/src/main/jniLibs/
+*.apk

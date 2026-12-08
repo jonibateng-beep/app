@@ -14,21 +14,25 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK 34 Platform & Build-Tools
+      - name: Verify Android SDK 34 Platform & Build-Tools
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+          set -e
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> $GITHUB_ENV
+          if [ ! -d "$SDK_ROOT/platforms/android-34" ] || [ ! -d "$SDK_ROOT/build-tools/34.0.0" ]; then
+            yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+            "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
+          fi
+          ls -la "$SDK_ROOT/platforms/android-34/android.jar"
+          ls -la "$SDK_ROOT/build-tools/34.0.0/lib/d8.jar"
 
       - name: Download & Convert On-Device Compiler Tools (DEX & ARM64 AAPT2)
         run: |
@@ -57,20 +61,49 @@ jobs:
           java -Xmx4g -cp "$D8_JAR" com.android.tools.r8.D8 --min-api 26 --output app/src/main/assets/tools/kotlin-compiler.jar .ci_temp/kt_raw.jar
 
           echo "4. Generating Debug Keystore..."
-          keytool -genkey -v -keystore app/src/main/assets/tools/debug.keystore             -storepass android -alias androiddebugkey -keypass android             -keyalg RSA -keysize 2048 -validity 10000             -dname "CN=Android Debug,O=Android,C=US"
+          keytool -genkey -v -keystore app/src/main/assets/tools/debug.keystore \
+            -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
 
-          echo "5. Downloading Static ARM64 & ARMv7 AAPT2 Binaries..."
-          curl -fL --retry 3 "https://github.com/lzhiyong/android-sdk-tools/releases/download/34.0.3/android-sdk-tools-static-aarch64.zip" -o .ci_temp/aapt2_arm64.zip
+          echo "5. Resolving & Downloading Static ARM64 & ARMv7 AAPT2 Binaries..."
+          curl -sSL "https://api.github.com/repos/lzhiyong/android-sdk-tools/releases/latest" -o .ci_temp/release.json
+          ARM64_URL=$(python3 -c '
+          import json
+          data = json.load(open(".ci_temp/release.json"))
+          for a in data.get("assets", []):
+              name = a["name"].lower()
+              if ("aarch64" in name or "arm64" in name) and name.endswith(".zip"):
+                  print(a["browser_download_url"])
+                  break
+          ')
+          ARM32_URL=$(python3 -c '
+          import json
+          data = json.load(open(".ci_temp/release.json"))
+          for a in data.get("assets", []):
+              name = a["name"].lower()
+              if ("arm-" in name or "armeabi" in name or "arm32" in name or name.endswith("-arm.zip")) and name.endswith(".zip"):
+                  print(a["browser_download_url"])
+                  break
+          ')
+
+          echo "ARM64 URL: $ARM64_URL"
+          test -n "$ARM64_URL"
+          curl -fL --retry 3 "$ARM64_URL" -o .ci_temp/aapt2_arm64.zip
           unzip -q .ci_temp/aapt2_arm64.zip -d .ci_temp/ext_arm64
-          AAPT2_ARM64=$(find .ci_temp/ext_arm64 -name "aapt2" -type f | head -n 1)
+          AAPT2_ARM64=$(find .ci_temp/ext_arm64 -name "aapt2" -type f -print -quit)
+          test -n "$AAPT2_ARM64"
           cp "$AAPT2_ARM64" app/src/main/jniLibs/arm64-v8a/libaapt2.so
           chmod +x app/src/main/jniLibs/arm64-v8a/libaapt2.so
 
-          curl -fL --retry 3 "https://github.com/lzhiyong/android-sdk-tools/releases/download/34.0.3/android-sdk-tools-static-arm.zip" -o .ci_temp/aapt2_arm32.zip || true
-          if [ -f .ci_temp/aapt2_arm32.zip ]; then
-            unzip -q .ci_temp/aapt2_arm32.zip -d .ci_temp/ext_arm32
-            AAPT2_ARM32=$(find .ci_temp/ext_arm32 -name "aapt2" -type f | head -n 1)
-            [ -n "$AAPT2_ARM32" ] && cp "$AAPT2_ARM32" app/src/main/jniLibs/armeabi-v7a/libaapt2.so
+          if [ -n "$ARM32_URL" ]; then
+            echo "ARM32 URL: $ARM32_URL"
+            curl -fL --retry 3 "$ARM32_URL" -o .ci_temp/aapt2_arm32.zip || true
+            if [ -f .ci_temp/aapt2_arm32.zip ]; then
+              unzip -q .ci_temp/aapt2_arm32.zip -d .ci_temp/ext_arm32
+              AAPT2_ARM32=$(find .ci_temp/ext_arm32 -name "aapt2" -type f -print -quit)
+              [ -n "$AAPT2_ARM32" ] && cp "$AAPT2_ARM32" app/src/main/jniLibs/armeabi-v7a/libaapt2.so
+            fi
           fi
 
           echo "6. Verifying ELF Magic Header & Tool Sizes..."
